@@ -1,5 +1,4 @@
 from django.db import models
-from django.db.models.JSONField import JSONField
 
 class Cart(models.Model):
     session_token = models.CharField(max_length=255, unique=True)
@@ -27,6 +26,14 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order {self.id}"
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)
+    variation = models.ForeignKey('products.ProductVariation', related_name='order_items', on_delete=models.CASCADE)
+    quantity = models.IntegerField()
+
+    def __str__(self):
+        return f"OrderItem for {self.variation.product.title} (Qty: {self.quantity})"
 
 class OrderLogistics(models.Model):
     shipping_address = models.JSONField()

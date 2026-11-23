@@ -1,0 +1,1 @@
+- NEVER merge git branches directly to main, ALWAYS create a pull request. Especially when the task instructions explicitly ask to do so.

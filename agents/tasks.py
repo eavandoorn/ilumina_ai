@@ -196,9 +196,86 @@ Push the changes with the appropriate tool from the github mcp server running th
 'git push origin product_catalog'.
 
 Using the appropriate tool from github MCP create a pull request on the remote to merge 
-product_catalog_services into main. 
+product_catalog into main. 
 
 This task completes when all steps above have completed. If any of the steps fail, the task also fails. If that happens, print a clear diagnosis for the failure to output.""",
 expected_output="changes for product services validated and tested, changes on remote git branch with pull request, progress tracking updated",
+agent=backend_dev
+)
+
+
+order_cart_services_task = Task(
+description="""Create a local branch 'order_cart_services' using tools from github mcp server, and check it out.  
+Then, push it to the remote server using the appropriate tool from the github mcp server, with command git push 
+-u origin order_cart_services.
+
+Create order and cart services for the current project by implementing the following steps:
+1. Use pydantic to create a schema for cart items under 'src/orders/schemas.py'
+2. Implement core service logic for the cart under 'scr/orders/services.py', with the following methods:
+    - add_item_to_cart(): Logic to check stock before adding; handle quantity increments,
+    - remove_item_from_cart(): Logic to remove an item from cart and update the total,
+    - get_cart_summary(): A service method to calculate totals, taxes, and potential discounts (if applicable), to be consumed by the frontend,
+    - clear_cart(): Logic to clear the cart after a successful checkout.
+    Make sure these services rely on interaction with the backend, do not mock this interaction but 
+        rather ensure it works and functions
+    Similarly, do not mock calculation logic in get_cart_summary, but ensure calculations are specified, 
+        in relation to the backend where needed, and can be validated by running them
+3. Implement core service logic for the order processing services by adding the following checkout related methods to 'src/orders/services.py':
+    - create_order_from_cart(): Primary orchestrator for order creation. Ensure it can:
+        * Validate against the backend that all items are in stock
+        * Create an 'Order' record in the backend with a 'pending' status;
+        * Create 'OrderItem' records in the backend;
+        * Lock or decrement the inventory in the backend as part of the transaction.
+    Ensure all operations for the create_order_from_cart method are wrapped in 'transaction.atomic()' so that '
+    ghost orders' are prevented where a payment is taken, but an order isn't recorded.
+    - process_payment_status(): A handler for the various payment gateways (Stripe, PayPal, iDeal).
+        Ensure this method can update the payment status in the backend based on the callback or webhook of the provider
+    - finalize_order(): A method that transitions the status of an order through 'paid', 'processing', and 'shipped', triggering downstream fulfillement logic. 
+    Make sure these services rely on interaction with the backend, do not mock this interaction but 
+        rather ensure it works and functions
+4. Implement asynchronous integration using Celery by adding notification methods to 'src/orders/services.py':
+    - send_order_confirmation_email(): A Celery task to send an e-mail to a client immediately following a succesful payment
+    Ensure this task retrieves the client email address from the appropriate backend field
+    - generate_invoice_pdf(): A celery task to generate the pdf for use in the client portal
+CRITIAL: 
+    In implementing the above steps, account for the following technical requirements and constraints:
+    - Ensure every system accepts a pydantic model (e.g. CartItemRequest) so that data integrity is ensured when a request hits the database;
+    - Add custom exceptions under 'src/orders/exceptions.py', defining InsufficientStockError, PaymentFailedError, and CartEmptyError so that the view layer can return specific HTTP status codes (400, 402, etc)
+    - Write unit tests for all created functionality where applicable, including cart mangement logic from step 2, orchestrator and calculation logic from step 3 including validation of atomic transaction requirement, and the celery tasks related to fulfillment.
+END CRITICAL
+""",
+expected_output="changes for order and cart services written",
+agent=backend_dev
+)
+
+order_cart_services_validation = Task(
+    description="""
+        In the previous task, order related chema and methods were added to the django webshop project, 
+        mostly under './src/orders/'. Use a tool from the github mcp server to determine what was done in which files.
+        Use a read file tool to read the files that changed.
+        
+        Ensure changes in the models can be propagated to the backend using an appropriate function 
+        call. Validate that unit tests are in place where planned.
+
+        Start or restart the sandbox environment as needed so that the code changes propagate. Run 
+        the code in the sandbox environment, validate that the created services work.
+        Run the test suite locally using pytest (not in sandbox) and verify that any new and existing unit 
+        tests are successfully completed. 
+
+        Use a write file tool to update './docs/implementation_progress.md'. Under the step service 
+        layer implementation add a two line summary of this task, use a tool to write these lines to file
+
+        Then, add code changes to git, and commit them using the summary as the commit message. 
+
+        Push the changes with the appropriate tool from the github mcp server running the command 
+        'git push origin product_catalog'.
+
+        Using the appropriate tool from github MCP create a pull request on the remote to merge 
+        product_catalog into main. DO NOT merge directly into main, but create a pull request on the remote instead.
+
+        This task completes when all steps above have completed. If any of the steps fail, the task also fails. If that happens, print a clear diagnosis for the failure to output.
+
+""",
+expected_output="changes for order and cart services validated and tested, changes on remote git branch with pull request, progress tracking updated",
 agent=backend_dev
 )

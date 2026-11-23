@@ -10,6 +10,8 @@ Do not provide conversational filler when calling tools.
 
 CRITICAL: When doing so, print a notification with the explicit query to output. Also, the database will return the 5 best matching tools for your 
 query, select the best fitting one or several. 
+
+Use a read file tool to read './docs/coding_standards.md'. Keep to the instructions in this file.
 """
 
 llm = LLM(

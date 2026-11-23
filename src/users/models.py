@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.null_letters import get_default
 
 class User(models.Model):
     email = models.EmailField(unique=True)
