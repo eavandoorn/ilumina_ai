@@ -268,7 +268,7 @@ order_cart_services_validation = Task(
         Then, add code changes to git, and commit them using the summary as the commit message. 
 
         Push the changes with the appropriate tool from the github mcp server running the command 
-        'git push origin product_catalog'.
+        'git push origin order_cart_services'.
 
         Using the appropriate tool from github MCP create a pull request on the remote to merge 
         product_catalog into main. DO NOT merge directly into main, but create a pull request on the remote instead.
