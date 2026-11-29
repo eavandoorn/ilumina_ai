@@ -250,7 +250,7 @@ agent=backend_dev
 
 order_cart_services_validation = Task(
     description="""
-        In the previous task, order related chema and methods were added to the django webshop project, 
+        In the previous task, order related schema and methods were added to the django webshop project, 
         mostly under './src/orders/'. Use a tool from the github mcp server to determine what was done in which files.
         Use a read file tool to read the files that changed.
         
