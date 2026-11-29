@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: code_sandbox_db
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-ilumina_db}
+      POSTGRES_USER: ${DATABASE_USER:-storesys}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  sandbox:
+    build: .
+    container_name: code_sandbox
+    depends_on:
+      db:
+        condition: service_started
+    volumes:
+      - ./src:/app
+    working_dir: /app
+    env_file:
+      - .env.sandbox
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DEBUG=1
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
+
+
+
