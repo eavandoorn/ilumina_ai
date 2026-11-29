@@ -17,5 +17,6 @@
 - **Service Layer Implementation**: Completed.
     - Implemented core logic in `src/products/services.py` for product creation, catalog retrieval, and stock management.
     - Integrated Pydantic schemas and custom exception handling.
+    - Implemented order and cart services with payment gateway integration and unit test validation.
 - **API Endpoint Development**: Pending.
 - **Frontend Integration**: Pending.
